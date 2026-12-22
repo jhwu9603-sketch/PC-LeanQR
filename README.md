@@ -58,23 +58,39 @@ The C++ backend requires a C++11 compiler configured for R (for example, Rtools 
 
 ### A simulation example
 
-The following example uses the manuscript's normal-error setting: 200 observations, 1,000 predictors with correlation `0.5^|j-k|`, intercept 2, and ten nonzero coefficients at indices 1, 3, ..., 19. Errors are centered at the normal population quantile for `tau = 0.5`. The first 100 observations are used for fitting and the rest for testing. Predictor columns are permuted before fitting and the results are mapped back to the original order.
+The following example uses the manuscript's simulation design: 200 observations, 1,000 predictors with correlation `0.5^|j-k|`, intercept 2, and ten nonzero coefficients at indices 1, 3, ..., 19. The example sets `tau = 0.5`. The first 100 observations are used for fitting and the rest for testing. Predictor columns are permuted before fitting and the results are mapped back to the original order.
+
+
+Set `edis` to choose the error distribution:
+
+| `edis` | Error distribution before centering |
+|---|---|
+| `"N"` | Standard normal `N(0, 1)` (default). |
+| `"AL"` | Skew-Laplace with location 0, scale 1, and skewness parameter 1, generated with `rmutil`. |
+| `"T"` | Student's t with 2 degrees of freedom. |
+| `"MN"` | Contaminated normal mixture `0.85 N(0, 1) + 0.15 N(0, 25)`, with variances 1 and 25. |
+
+N, AL, and T errors are centered by subtracting their population `tau` quantiles. For MN, the generated sample's empirical `tau` quantile is subtracted, matching the simulation code. `edis` controls data generation in this example; it is not an argument to `PC_LeanQR()`. For AL, first run `install.packages("rmutil")`.
 
 Run the complete example below from the repository root, or run `examples/simulated.R`. The C++ source is compiled on the first call.
 
 ```r
 # Manuscript simulation setting with normal errors.
 # Run from the repository root: Rscript examples/simulated.R
+source("R/function.R")
+source("R/PC_LeanQR.R")
+
 set.seed(123)
 n <- 100L; p <- 1000L; tau <- 0.5; rho <- 0.5
 beta <- numeric(p)
 beta[seq(1L, 19L, by = 2L)] <- c(1.8, 1.6, 1.4, 1.2, 1.0, -1.0, -1.2, -1.4, -1.6, -1.8)
 X <- matrix(rnorm(2L * n * p), nrow = 2L * n, ncol = p)
 for (j in 2:p) X[, j] <- rho * X[, j - 1L] + sqrt(1 - rho^2) * X[, j]
-error <- rnorm(2L * n, mean = -qnorm(tau), sd = 1)
+edis <- "N"  # Choose "N", "AL", "T", or "MN".
+
+error <- generate_errors(n = 2L * n, tau = tau, edis = edis)
 y <- as.numeric(2 + X %*% beta + error)
 ind <- sample.int(p)
-source("R/PC_LeanQR.R")
 # Run one chain; assess convergence and effective sample sizes for analysis.
 fit <- PC_LeanQR(X[1:n, ind, drop = FALSE], y[1:n], tau = tau, rs = 123,
                  nburn = 5000, nsave = 5000, backend = "Rcpp", store_u = FALSE)
@@ -85,6 +101,7 @@ stopifnot(all(dim(fit$beta_draws) == c(p, 5000L)), all(is.finite(estimate)),
           all(pip >= 0 & pip <= 1))
 prediction <- as.numeric(fit$interceptEst + X[(n + 1L):(2L * n), , drop = FALSE] %*% estimate)
 residual <- y[(n + 1L):(2L * n)] - prediction
+cat("Error distribution:", edis, "\n")
 cat("Intercept estimate:", fit$interceptEst, "(true: 2)\n")
 cat("Test quantile loss:", mean(residual * (tau - (residual < 0))), "\n")
 cat("Selected variables (PIP >= 0.5):", sum(pip >= 0.5), "\n")
@@ -100,7 +117,8 @@ For new observations, use `drop(fit$interceptEst + x_new %*% fit$betaEst)`, wher
 
 - `R/PC_LeanQR.R`: main function and R reference implementation.
 - `R/pc_leanqr.cpp`: C++ implementation, compiled on first use.
-- `examples/simulated.R`: manuscript-based normal-error example.
+- `R/function.R`: error-generation function `generate_errors()`.
+- `examples/simulated.R`: manuscript-based example with selectable error distributions.
 
 ## Citation and license
 
