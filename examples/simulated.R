@@ -14,7 +14,7 @@ y <- as.numeric(2 + X %*% beta + error)
 ind <- sample.int(p)
 # Run one chain; assess convergence and effective sample sizes for analysis.
 fit <- PC_LeanQR(X[1:n, ind, drop = FALSE], y[1:n], tau = tau, rs = 123,
-                 nburn = 5000, nsave = 5000, backend = "Rcpp", collapsed_intercept = TRUE, store_u = FALSE)
+                 nburn = 10000, nsave = 10000, backend = "Rcpp", collapsed_intercept = TRUE, store_u = FALSE)
 estimate <- pip <- numeric(p)
 estimate[ind] <- fit$betaEst
 pip[ind] <- fit$label_est
