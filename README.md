@@ -108,7 +108,7 @@ active <- seq(1L, 19L, by = 2L)
 print(data.frame(variable = active, true = beta[active], estimate = estimate[active], inclusion_probability = pip[active]))
 ```
 
-The example runs one chain with 5,000 burn-in and 5,000 retained iterations. It reports the posterior mean intercept, test quantile loss, number of variables selected using posterior inclusion probability at least 0.5, and estimates for the ten true signals. Use multiple chains and assess convergence and effective sample sizes before drawing conclusions.
+The example runs one chain with 10,000 burn-in and 10,000 retained iterations. It reports the posterior mean intercept, test quantile loss, number of variables selected using posterior inclusion probability at least 0.5, and estimates for the ten true signals. Use multiple chains and assess convergence and effective sample sizes before drawing conclusions.
 
 For new observations, use `drop(fit$interceptEst + x_new %*% fit$betaEst)`, where `x_new` has the same column order as the matrix supplied to `PC_LeanQR()`.
 
