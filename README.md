@@ -54,7 +54,7 @@ Install R and these CRAN packages:
 install.packages(c("Rcpp", "RcppArmadillo", "GIGrvg"))
 ```
 
-The C++ backend requires a C++11 compiler configured for R (for example, Rtools on Windows). The first call compiles the C++ source; subsequent calls in the same R session reuse it.
+The C++ backend requires a C++14 compiler configured for R (for example, Rtools on Windows). The first call compiles the C++ source; subsequent calls in the same R session reuse it.
 
 ### A simulation example
 
