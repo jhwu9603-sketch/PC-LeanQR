@@ -68,7 +68,7 @@ Set `edis` to choose the error distribution:
 | `"N"` | Standard normal `N(0, 1)` (default). |
 | `"AL"` | Skew-Laplace with location 0, scale 1, and skewness parameter 1, generated with `rmutil`. |
 | `"T"` | Student's t with 2 degrees of freedom. |
-| `"MN"` | Contaminated normal mixture `0.85 N(0, 1) + 0.15 N(0, 25)`, with variances 1 and 25. |
+| `"MN"` | Mixture of normals `0.85 N(0, 1) + 0.15 N(0, 25)`. |
 
 N, AL, and T errors are centered by subtracting their population `tau` quantiles. For MN, the generated sample's empirical `tau` quantile is subtracted, matching the simulation code. `edis` controls data generation in this example; it is not an argument to `PC_LeanQR()`. For AL, first run `install.packages("rmutil")`.
 
@@ -93,7 +93,7 @@ y <- as.numeric(2 + X %*% beta + error)
 ind <- sample.int(p)
 # Run one chain; assess convergence and effective sample sizes for analysis.
 fit <- PC_LeanQR(X[1:n, ind, drop = FALSE], y[1:n], tau = tau, rs = 123,
-                 nburn = 5000, nsave = 5000, backend = "Rcpp", store_u = FALSE)
+                 nburn = 10000, nsave = 10000, backend = "Rcpp", collapsed_intercept = TRUE, store_u = FALSE)
 estimate <- pip <- numeric(p)
 estimate[ind] <- fit$betaEst
 pip[ind] <- fit$label_est
@@ -123,9 +123,3 @@ For new observations, use `drop(fit$interceptEst + x_new %*% fit$betaEst)`, wher
 ## Citation and license
 
 Citation and license information must be supplied by the project authors before publication. No license is granted by this README.
-
-
-
-
-
-
