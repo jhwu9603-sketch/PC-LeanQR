@@ -119,7 +119,3 @@ For new observations, use `drop(fit$interceptEst + x_new %*% fit$betaEst)`, wher
 - `R/pc_leanqr.cpp`: C++ implementation, compiled on first use.
 - `R/function.R`: error-generation function `generate_errors()`.
 - `examples/simulated.R`: manuscript-based example with selectable error distributions.
-
-## Citation and license
-
-Citation and license information must be supplied by the project authors before publication. No license is granted by this README.
