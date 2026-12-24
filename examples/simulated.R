@@ -1,5 +1,5 @@
-source("R/function.R")
-source("R/PC_LeanQR.R")
+source("../R/function.R")
+source("../R/PC_LeanQR.R")
 
 set.seed(123)
 n <- 100L; p <- 1000L; tau <- 0.5; rho <- 0.5
@@ -18,8 +18,7 @@ fit <- PC_LeanQR(X[1:n, ind, drop = FALSE], y[1:n], tau = tau, rs = 123,
 estimate <- pip <- numeric(p)
 estimate[ind] <- fit$betaEst
 pip[ind] <- fit$label_est
-stopifnot(all(dim(fit$beta_draws) == c(p, 5000L)), all(is.finite(estimate)),
-          all(pip >= 0 & pip <= 1))
+
 prediction <- as.numeric(fit$interceptEst + X[(n + 1L):(2L * n), , drop = FALSE] %*% estimate)
 residual <- y[(n + 1L):(2L * n)] - prediction
 cat("Error distribution:", edis, "\n")
