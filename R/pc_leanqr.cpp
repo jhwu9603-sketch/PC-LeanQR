@@ -3,7 +3,7 @@
 #include <cmath>
 #include <string>
 // [[Rcpp::depends(RcppArmadillo)]]
-// [[Rcpp::plugins(cpp11)]]
+// [[Rcpp::plugins(cpp14)]]
 
 namespace {
 arma::vec normals(int n) {
