@@ -164,7 +164,7 @@
 
 PC_LeanQR <- function(
     x,y,tau,rs,nburn=1000,nsave=1000,backend=c("auto","Rcpp","R"),
-    intercept_update=c("joint","separate"),collapsed_intercept=FALSE,
+    intercept_update=c("joint","separate"),collapsed_intercept=TRUE,
     gaussian_backend=c("auto","chol","woodbury"),woodbury_switch=2,
     slice_width=1,prior=list(),store_u=TRUE,compute_metrics=TRUE,metrics_chunk_size=128L) {
   backend <- match.arg(backend); intercept_update <- match.arg(intercept_update)
