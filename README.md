@@ -1,5 +1,7 @@
 # PC-LeanQR
 
+Paper: https://arxiv.org/abs/2612.40790
+
 ## R code and example
 
 ### Description
